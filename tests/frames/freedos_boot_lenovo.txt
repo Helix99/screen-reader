@@ -1,0 +1,25 @@
+either version 2, or (at your option) any later version.
+ - InitDiskno hard disks detected
+HimemX 3.38 [11/21/22] (c) 1995 Till Gerken, 2001-2006 tom ehlert
+Always on A20 method used
+Kernel: allocated 46 Diskbuffers = 24472 Bytes in HMA
+
+FreeCom version 0.86 - WATCOMC - XMS_Swap [Dec 30 2024 22:10:51]
+
+CD-ROM initialization.
+attempting to use the UDVD2 CD driver, error #255 - failed
+
+
+unable to load an appropriate CD/DVD driver
+
+LBAcache disk read cache for XMS + 386, E. Auer <mceric@users.sf.net> 2001-2009
+License: GPL 2.  Up to 8 harddisks, 2 floppy, LBA / CHS. Version: 06feb2009.
+Detecting harddisks:  [done]
+ Caching floppy drive(s): A: [02x18]
+XMS allocated:  5.00  MB, driver size with tables and stack: 10547 bytes.
+
+Invalid Opcode at A75B CC2D 3042 62EA 5F0A 0007 FFB0 E9FF 04DD 8B2E 2B1E B901 24
+00
+
+Cannot terminate permanent FreeCOM instance
+System halted ... reboot or power off now

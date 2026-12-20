@@ -1,0 +1,25 @@
+
+ MS-DOS 6.22 Startup Menu
+ ════════════════════════
+
+     1. Boot as before (hard disk, no CD-ROM driver)
+     2. Boot with the CD-ROM driver (IDEPCB CD-ROM)
+
+  Enter a choice: 1       Time remaining: 00
+
+A:\>calib
+
+A:\>
+
+
+
+
+
+
+
+
+
+
+
+
+

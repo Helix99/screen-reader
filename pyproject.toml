@@ -1,0 +1,34 @@
+[project]
+name = "screend"
+version = "0.1.0"
+description = "HDMI capture screen reader for DOS PCs: live preview, text recognition, HTTP and MCP API"
+requires-python = ">=3.12"
+license = "GPL-3.0-or-later"
+authors = [{ name = "Helix99" }]
+# PyGObject (gi), GStreamer 1.24 and pycairo come from the system: the venv uses --system-site-packages.
+dependencies = [
+    "numpy>=1.26",
+    "starlette>=0.40",
+    "uvicorn>=0.30",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "httpx>=0.27"]
+
+[project.scripts]
+screend = "screend.cli:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+sources = ["src"]
+only-include = ["src/screend", "src/screenclient.py"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = [
+    "gst: needs GStreamer (runs the pipeline on a saved frame, no hardware)",
+    "qemu: runs dos/CALIB.COM under MS-DOS in QEMU (needs a DOS boot floppy image, qemu, mtools, nasm)",
+]
