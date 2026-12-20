@@ -10,7 +10,27 @@ Features:
 
 Not yet: keyboard input (the `/v1/keys` and `/v1/type` endpoints are reserved), and BIOS screens.
 
-Tested hardware: a VXIS FHD Capture USB device (1920x1080 YUY2 at 60 fps) fed by a VGA-to-HDMI converter. Other capture devices can be set with `device` in the settings.
+## Hardware
+
+```
+DOS PC ── VGA ──► Lindy VGA to HDMI converter ── HDMI ──► VXIS FHD Capture (USB) ──► Linux PC running screend
+```
+
+- **VGA to HDMI:** [Lindy VGA & Audio to HDMI Converter, part no. 38284](https://int.lindy.com/audio-video-c2/converters-scalers-c105/vga-audio-to-hdmi-converter-p14131).
+- **Capture:** a VXIS FHD Capture USB device, read through V4L2 at a fixed 1920x1080 YUY2, 60 fps. Requesting another size stalled this device, so screend never asks for one. Other capture devices can be set with `device` in the settings.
+
+### How the Lindy converter handles DOS video modes
+
+The DOS 80x25 colour text mode is 720x400 at 70 Hz on VGA, with 9x16 pixel characters. The converter passes it through as a 640x416, 70 Hz HDMI signal, and the capture device scales that to 1920x1080 at 60 Hz. Measured on the capture (details in [tests/frames/calib_v1_adapter2.md](tests/frames/calib_v1_adapter2.md)):
+
+- **Cell size:** each character cell is 24.04 x 36.17 pixels in the 1080p frame, about 2.26 pixels per VGA scanline. The numbers stay the same after replugging either cable or rebooting the DOS PC.
+- **Column 79 is lost.** The converter crops the picture on the right, and its position can't be adjusted, so the last text column never reaches the capture. screend reports it in `mode.unreadable_cols`, and a wait that depends on it comes back `uncertain`.
+- **The picture wraps vertically.** The capture holds the whole 449-line VGA frame (400 visible lines and 49 lines of blanking), shifted so that the top of row 0 appears at the bottom of the frame and the rest at the top. screend puts row 0 back together, both in recognition and in the preview.
+- **70 Hz to 60 Hz:** the capture runs slower than the DOS PC, so frames alternate between a fresh and a stale copy of the wrapped strip. Recognition uses only the scanlines that are valid in every frame, and a new screen version is published only when a reading holds for two frames.
+- **Other modes:** standard VGA graphics modes are scaled to fill the frame and don't match the text-mode calibration. The preview then shows the frame as captured and reports `NOT THE CALIBRATED LAYOUT`. The converter failed to show the 640x200, 70 Hz mode, which is why `CALIB.COM` never changes the video mode.
+
+Another converter, or a different video card in the DOS PC, gives a different geometry. Run the calibration again after changing either (see [Reading the screen](#reading-the-screen)).
+
 
 ## Setup
 
@@ -82,7 +102,7 @@ It learns from 8 frames in under a second, checks itself by reading CALIB back (
 - **Offline:** `screend calibrate --frames a.yuyv b.yuyv` learns from saved raw frames, and `screend read --frame f.yuyv` reads one without the daemon.
 - **What it reads:** every CP437 character, the 16 foreground and 8 background colours, and the cursor (default underline cursor). A cell it is unsure of keeps its best guess, is listed in `low_confidence` with the runner-up, and is boxed in red in the preview.
 - **What the screen versions do:** a new version (`seq`) only when the text, colours or cursor position change and the new reading holds for two frames. Cursor blinking doesn't count.
-- **Limits with the current adapter (640×416 at 70 Hz):** column 79 is not captured at all, and row 0 is pieced together from the top and the bottom of the frame (see `tests/frames/calib_v1_adapter2.md`). A flat cell in colours 0–7 reads as a space in that background, even if it is really `█` in that colour: the two look identical.
+- **Limits with the Lindy converter (640×416 at 70 Hz):** column 79 is not captured at all, and row 0 is pieced together from the top and the bottom of the frame (see `tests/frames/calib_v1_adapter2.md`). A flat cell in colours 0–7 reads as a space in that background, even if it is really `█` in that colour: the two look identical.
 
 Other projects copy `src/screenclient.py`, which uses only the Python standard library.
 

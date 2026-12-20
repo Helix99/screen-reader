@@ -271,7 +271,7 @@ def main(argv=None) -> int:
 
     c = sub.add_parser("calibrate", help="learn the host's font and colours from A:\\CALIB on the DOS screen")
     c.add_argument("--url", help="default $SCREEND_URL or http://127.0.0.1:8765")
-    c.add_argument("--name", default="default", help="profile name (default "default"): one per host and adapter")
+    c.add_argument("--name", default="default", help="profile name (default: default): one per host and adapter")
     c.add_argument("--frames", nargs="+", help="learn from saved raw frames of CALIB instead of the live screen")
     c.set_defaults(func=_calibrate)
 
